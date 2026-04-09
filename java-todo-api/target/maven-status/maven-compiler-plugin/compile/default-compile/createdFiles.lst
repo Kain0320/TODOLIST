@@ -1,0 +1,4 @@
+com/bosch/demo/controller/TodoController.class
+com/bosch/demo/service/TodoService.class
+com/bosch/demo/TodoApplication.class
+com/bosch/demo/model/Todo.class

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Todo App – TypeScript Demo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 640px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      color: #1a1a2e;
+      margin-bottom: 0.25rem;
+    }
+
+    .subtitle {
+      color: #666;
+      font-size: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── FORMULÁŘ ─────────────────────── */
+    .add-form {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .add-form input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      padding: 0.6rem 1rem;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    .add-form input:focus {
+      outline: none;
+      border-color: #007bff;
+    }
+
+    .add-form select {
+      padding: 0.6rem 0.8rem;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: white;
+    }
+
+    .add-form button[type="submit"] {
+      padding: 0.6rem 1.2rem;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .add-form button:hover { background: #0056b3; }
+
+    /* ── FILTRY ───────────────────────── */
+    .filters {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .filter-btn {
+      padding: 0.4rem 1rem;
+      border: 2px solid #ddd;
+      border-radius: 20px;
+      background: white;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      border-color: #007bff;
+      color: #007bff;
+    }
+
+    /* ── STATISTIKY ───────────────────── */
+    #stats {
+      background: white;
+      border-radius: 8px;
+      padding: 0.7rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      color: #555;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    /* ── TODO POLOŽKY ─────────────────── */
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: white;
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 0.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      transition: opacity 0.2s;
+    }
+
+    .todo-item.completed { opacity: 0.55; }
+
+    .todo-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: #007bff;
+    }
+
+    .todo-title {
+      flex: 1;
+      font-size: 0.97rem;
+    }
+
+    .todo-item.completed .todo-title {
+      text-decoration: line-through;
+      color: #999;
+    }
+
+    .priority-badge {
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      opacity: 0.5;
+      transition: opacity 0.2s;
+      padding: 0.2rem;
+    }
+
+    .delete-btn:hover { opacity: 1; }
+
+    /* ── ERROR & LOADING ──────────────── */
+    #error-msg {
+      display: none;
+      background: #ffebee;
+      color: #c62828;
+      padding: 0.7rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    #loading {
+      display: none;
+      text-align: center;
+      color: #888;
+      padding: 2rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #aaa;
+      padding: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <h1>📋 Todo App</h1>
+    <p class="subtitle">TypeScript + Spring Boot Demo </p>
+
+    <div id="error-msg"></div>
+
+    <form id="add-form" class="add-form">
+      <input
+        type="text"
+        id="title-input"
+        placeholder="Nový úkol..."
+        autocomplete="off"
+        required
+      />
+      <select id="priority-select">
+        <option value="LOW">🟢 Nízká</option>
+        <option value="MEDIUM" selected>🟡 Střední</option>
+        <option value="HIGH">🔴 Vysoká</option>
+      </select>
+      <button type="submit">+ Přidat</button>
+    </form>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">Vše</button>
+      <button class="filter-btn" data-filter="active">Aktivní</button>
+      <button class="filter-btn" data-filter="done">Hotové</button>
+    </div>
+
+    <div id="stats">Načítám...</div>
+
+    <div id="loading">⏳ Načítám úkoly...</div>
+
+    <div id="todo-list"></div>
+  </div>
+
+  <script type="module" src="app.js"></script>.
+</body>
+</html>

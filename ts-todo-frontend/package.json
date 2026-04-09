@@ -1,0 +1,13 @@
+{
+  "name": "todo-frontend-ts",
+  "version": "1.0.0",
+  "description": "Todo Frontend v TypeScript – Bosch demo",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "dev": "npx serve dist"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.0"
+  }
+}
